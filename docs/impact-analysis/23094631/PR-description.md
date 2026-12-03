@@ -38,18 +38,18 @@ FreeCol has no up-to-date requirements or design documents for drag and drop, on
 
 Root cause, traced by hand: `CargoPanel.accepts(goods)` → `Unit.canAdd` → `Unit.getNoAddReason`, which returns `CAPACITY_EXCEEDED` when `goods.getAmount() > getLoadableAmount(type)` (`Unit.java:4412`). So the whole drag is refused, even though `GoodsLabel.addCargo` (`GoodsLabel.java:139`) would have loaded only the loadable part.
 
-Planned change: in the plain-drag branch, if the target refuses the full amount and `target.suggested(type) > 0`, set the amount to `suggested` before the `accepts` check. `CargoPanel.suggested()` already returns `carrier.getLoadableAmount(type)` (`CargoPanel.java:225`).
+Planned change: in the plain-drag branch, only when the target is a `CargoPanel`, use a positive `target.suggested(type)` amount before the `accepts` check. `CargoPanel.suggested()` already returns `carrier.getLoadableAmount(type)` (`CargoPanel.java:225`). Restricting this to `CargoPanel` avoids applying a warehouse suggestion to a warehouse drop.
 
 ## B2. Dependency analysis with tools
 
 **Tool 1, static: `jdeps -verbose:class`** on the compiled client GUI classes, filtered to the classes that depend on `DefaultTransferHandler`, `DropTarget`, `CargoPanel` and `GoodsLabel` (Figure 1).
-It shows which classes would have to be recompiled or retested: `ColonyPanel`, `EuropePanel`, `PortPanel` and `TradeRouteInputPanel` all host the handler, and `DropListener` and `ImageSelection` feed it.
+It identifies host and adjacent GUI classes to consider for retesting: `ColonyPanel`, `EuropePanel`, `PortPanel` and `TradeRouteInputPanel` all reference the handler, and `DropListener` and `ImageSelection` feed it.
 Limitation: it works at class level only. It can't tell that `TradeRouteInputPanel` only ever transfers goods *types*, never goods.
 
 ![Figure 1](figure-1-jdeps-reverse-deps.png)
 
 **Tool 2, static: `javap -c -p`** over every compiled class, searching the bytecode for call sites of `Unit.getLoadableAmount`, `Unit.canAdd`, `Unit.getNoAddReason`, `DropTarget/CargoPanel.accepts|suggested` and `CargoLabel.addCargo` (Figure 2).
-This is a method-level call graph. It shows that `importGoods` already calls `DropTarget.suggested`, and that the same capacity methods are used by the server (`InGameController.loadGoods`, `embarkUnit`) and the AI (`TransportMission.tryCargo`, `AIGoods.joinTransport`).
+This is a method-level call-site inventory. It shows that `importGoods` already calls `DropTarget.suggested`, and that the same capacity methods are used by the server (`InGameController.loadGoods`, `embarkUnit`) and the AI (`TransportMission.tryCargo`, `AIGoods.joinTransport`).
 
 ![Figure 2](figure-2-javap-call-sites.png)
 
@@ -58,26 +58,26 @@ This is a method-level call graph. It shows that `importGoods` already calls `Dr
 
 ![Figure 3](figure-3-git-cochange.png)
 
-AI use: _[fill in: tool, exact prompt, what you checked, which CIS rows came from it. Mark those rows "AI" in B3.]_
+AI use: Tools: Claude Code and OpenAI Codex. Exact prompt: “Work in /home/doctory/dev/freecol on the current branch assignment_MALEK. I am preparing the WIF3005 Software Maintenance and Evolution impact-analysis assignment for FreeCol issue #109: dragging more goods than fit cancels the move instead of loading the amount that fits. Before changing anything: inspect the current branch and understand the existing changes; read the relevant code around DefaultTransferHandler.importGoods(), DropTarget.accepts() and suggested(), CargoPanel.accepts(), suggested() and add(), GoodsLabel.addCargo(), Unit.canAdd(), getNoAddReason() and getLoadableAmount(); run the repository’s appropriate lint, compile and test commands; run focused tests for the affected code if they exist; if no suitable test exists, identify the exact test that should be added, but do not invent a passing result; check whether the current branch actually reproduces or fixes issue #109. Do not push, open a pull request, submit anything, or delete files. Do not make unrelated changes. Report commands you ran, whether lint passed or failed, whether compilation passed or failed, test results including exact numbers, errors or pre-existing failures, whether issue #109 is reproduced, fixed or still unverified, files changed, and what I still need to review before submission. Be honest about anything you could not run.” What I checked: the current branch and existing changes, the relevant source-code paths, package compilation, test compilation, the focused TradeRouteTest, PMD availability, the full test suite, the build errors, and whether issue #109 is fixed or still reproducible. CIS rows from the AI-assisted analysis: DropTarget.accepts / suggested; CargoPanel.accepts / suggested; ColonyPanel.accepts / suggested; DragListener; GoodsLabel and DropListener; Unit.canAdd / getNoAddReason; Unit.getLoadableAmount; CargoPanel.add → GoodsLabel.addCargo. The full suite produced 439 runs, 0 failures and 145 environment/resource errors; PMD could not run because its legacy dependency was missing.
 
 ## B3. CIS with ripple levels
 
-| Component | Dependency type | Level | How found | Action |
-|---|---|---|---|---|
-| `DefaultTransferHandler.importGoods()` | (SIS) | 0 | issue + code reading | **modify** |
-| `DropTarget.accepts / suggested` (interface) | call | 1 | javap | retest |
-| `CargoPanel.accepts / suggested` | call | 1 | javap, jdeps | retest |
-| `ColonyPanel` warehouse panel `.accepts / suggested` | call | 1 | javap (DropTarget implementers), code reading | retest: it accepts any amount, so the new clamp must not apply here |
-| `DragListener` (sets PARTIAL / SUPER_FULL / FULL from Shift, Alt, Ctrl) | data | 1 | git co-change, code reading | retest |
-| `GoodsLabel`, `DropListener` (start the drag) | call | 1 | jdeps | retest |
-| `Unit.canAdd / getNoAddReason` | call | 2 | javap | retest (no change) |
-| `Unit.getLoadableAmount` | call | 2 | javap | retest (no change) |
-| `CargoPanel.add` → `GoodsLabel.addCargo` | call | 2 | javap | retest |
-| `ColonyPanel`, `EuropePanel`, `PortPanel` (host the handler) | configuration | 2 | jdeps | retest |
-| `client InGameController.loadCargo` | call | 3 | javap, code reading | retest |
-| `QuickActionMenu` (load items use `canAdd`) | co-change / call | 3 | git co-change, javap | retest (likely false positive) |
-| `server.ai.mission.TransportMission.tryCargo` | call | 3 | javap | none (likely false positive) |
-| `server InGameController.loadGoods` | call (client→server message) | 4 | javap | retest: the server re-checks capacity |
+| Component                                                                     | Dependency type              | Level | How found                                          | Action                                                              |
+| ----------------------------------------------------------------------------- | ---------------------------- | ----- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| `DefaultTransferHandler.importGoods()`                                        | (SIS)                        | 0     | issue + code reading                               | **modify**                                                          |
+| `DropTarget.accepts / suggested` (interface)                                  | call                         | 1     | javap [AI]                                         | retest                                                              |
+| `CargoPanel.accepts / suggested`                                              | call                         | 1     | javap, jdeps [AI]                                  | retest                                                              |
+| `ColonyPanel` warehouse panel `.accepts / suggested`                          | call                         | 1     | javap (DropTarget implementers), code reading [AI] | retest: it accepts any amount, so the new clamp must not apply here |
+| `DragListener` (sets PARTIAL / SUPER_FULL / FULL from Shift, Shift+Alt, Ctrl) | data                         | 1     | git co-change, code reading                        | retest                                                              |
+| `GoodsLabel`, `DropListener` (start the drag)                                 | call                         | 1     | jdeps [AI]                                         | retest                                                              |
+| `Unit.canAdd / getNoAddReason`                                                | call                         | 2     | javap                                              | retest (no change)                                                  |
+| `Unit.getLoadableAmount`                                                      | call                         | 2     | javap [AI]                                         | retest (no change)                                                  |
+| `CargoPanel.add` → `GoodsLabel.addCargo`                                      | call                         | 2     | javap [AI]                                         | retest                                                              |
+| `ColonyPanel`, `EuropePanel`, `PortPanel` (host the handler)                  | configuration                | 2     | jdeps                                              | retest                                                              |
+| `client InGameController.loadCargo`                                           | call                         | 3     | javap, code reading                                | retest                                                              |
+| `QuickActionMenu` (load items use `canAdd`)                                   | co-change / call             | 3     | git co-change, javap                               | retest (likely false positive)                                      |
+| `server.ai.mission.TransportMission.tryCargo`                                 | call                         | 3     | javap                                              | none (likely false positive)                                        |
+| `server InGameController.loadGoods`                                           | call (client→server message) | 4     | javap                                              | retest: the server re-checks capacity                               |
 
 ![Figure 4: ripple graph](figure-4-ripple-graph.png)
 
@@ -92,21 +92,21 @@ AI use: _[fill in: tool, exact prompt, what you checked, which CIS rows came fro
 **Likely false positive:** `TransportMission.tryCargo`. It calls the same `getLoadableAmount` and `getNoAddReason`, but the CR doesn't change those methods, only how the GUI uses them. The AI never drags.
 
 **Possible DIS, missed by the tools:**
-- `DragListener` decides the amount mode from keyboard modifiers at runtime, in the event at DragListener.java:136. No static call links it to the amount check in `importGoods`, only the label's `amountType` field. A clamp in the default branch must not change Shift, Alt or Ctrl behaviour.
+- `DragListener` decides the amount mode from keyboard modifiers at runtime, in the event at DragListener.java:136. No static call links it to the amount check in `importGoods`, only the label's `amountType` field. A clamp in the default branch must not change Shift, Shift+Alt or Ctrl behaviour.
 - The warehouse `suggested()` returns free warehouse space. If the clamp were written as "always use `suggested()`", drags into the warehouse would silently drop goods. Only reading the code shows this, not the dependency tools.
 
 ## B5. Effort, risk and tool reflection
 
 **Size:**
 - Modify 1 method (`importGoods`, about 5 lines) and add 1 unit or GUI test.
-- Retest about 10 components: drags into a ship and a wagon, into the warehouse, and in Europe; Shift, Alt and Ctrl drags; and the server load.
+- Retest about 10 components: drags into a ship and a wagon, into the warehouse, and in Europe; Shift, Shift+Alt and Ctrl drags; and the server load.
 
 **Risk: medium.** The code change is small, but `importGoods` handles every goods drag in the game, in colonies, Europe and ports. A wrong condition changes behaviour in places the CR doesn't mention, such as the warehouse. There are no existing tests for drag and drop: only `TradeRouteTest` touches nearby code.
 
 **Tools:**
 | Tool | Strength | Limitation |
 |---|---|---|
-| jdeps | Fast, complete class-level picture straight from the bytecode | Class level only, too coarse. It lists every class that mentions the handler, whether or not it uses the goods path |
+| jdeps | Fast class-level dependency evidence from the selected GUI bytecode | Class level only, too coarse. It lists every class that mentions the handler, whether or not it uses the goods path |
 | javap call sites | Method level, exact, includes server and AI callers | Misses runtime links: interface dispatch to a specific DropTarget, Swing events, and client-to-server network messages |
 | git co-change | Finds links no static tool sees, e.g. DragListener | Noisy. Bulk commits (copyright, imports) dominate unless filtered, and old co-changes may not apply now |
 
