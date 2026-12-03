@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" font-family="Arial" font-size="13"><rect width="100%" height="100%" fill="white"/>
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
+<text x="750.0" y="30" text-anchor="middle" font-size="18" font-weight="bold">Ripple effect of CR FreeCol#109 (plain drag loads what fits)</text>
+<text x="155.0" y="65" text-anchor="middle" font-weight="bold">SIS (level 0)</text>
+<text x="445.0" y="65" text-anchor="middle" font-weight="bold">Level 1</text>
+<text x="735.0" y="65" text-anchor="middle" font-weight="bold">Level 2</text>
+<text x="1025.0" y="65" text-anchor="middle" font-weight="bold">Level 3</text>
+<text x="1315.0" y="65" text-anchor="middle" font-weight="bold">Level 4</text>
+<line x1="270" y1="410.0" x2="330" y2="154.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="270" y1="410.0" x2="330" y2="282.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="270" y1="410.0" x2="330" y2="410.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="270" y1="410.0" x2="330" y2="538.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="270" y1="410.0" x2="330" y2="666.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="560" y1="282.0" x2="620" y2="170.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="560" y1="282.0" x2="620" y2="330.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="560" y1="282.0" x2="620" y2="490.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="560" y1="154.0" x2="620" y2="650.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="560" y1="410.0" x2="620" y2="650.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="850" y1="490.0" x2="910" y2="196.66666666666669" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="850" y1="170.0" x2="910" y2="410.00000000000006" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="850" y1="330.0" x2="910" y2="623.3333333333334" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="1140" y1="196.66666666666669" x2="1200" y2="410.0" stroke="#444" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="40" y="382.0" width="230" height="56" rx="8" fill="#ffe0e0" stroke="#b00000" stroke-width="2"/>
+<text x="155.0" y="404.0" text-anchor="middle">DefaultTransferHandler</text>
+<text x="155.0" y="421.0" text-anchor="middle">.importGoods()</text>
+<rect x="330" y="126.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="445.0" y="148.0" text-anchor="middle">DropTarget</text>
+<text x="445.0" y="165.0" text-anchor="middle">.accepts / .suggested</text>
+<rect x="330" y="254.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="445.0" y="276.0" text-anchor="middle">CargoPanel</text>
+<text x="445.0" y="293.0" text-anchor="middle">.accepts / .suggested</text>
+<rect x="330" y="382.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="445.0" y="404.0" text-anchor="middle">ColonyPanel.WarehousePanel</text>
+<text x="445.0" y="421.0" text-anchor="middle">.accepts / .suggested</text>
+<rect x="330" y="510.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#8a5a00" stroke-width="2"/>
+<text x="445.0" y="532.0" text-anchor="middle">DragListener</text>
+<text x="445.0" y="549.0" text-anchor="middle">(sets amount type)</text>
+<rect x="330" y="638.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="445.0" y="660.0" text-anchor="middle">GoodsLabel / DropListener</text>
+<text x="445.0" y="677.0" text-anchor="middle">(start the drag)</text>
+<rect x="620" y="142.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="735.0" y="164.0" text-anchor="middle">Unit.canAdd /</text>
+<text x="735.0" y="181.0" text-anchor="middle">getNoAddReason</text>
+<rect x="620" y="302.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="735.0" y="324.0" text-anchor="middle">Unit</text>
+<text x="735.0" y="341.0" text-anchor="middle">.getLoadableAmount</text>
+<rect x="620" y="462.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="735.0" y="484.0" text-anchor="middle">CargoPanel.add -&gt;</text>
+<text x="735.0" y="501.0" text-anchor="middle">GoodsLabel.addCargo</text>
+<rect x="620" y="622.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#2e7d32" stroke-width="2"/>
+<text x="735.0" y="644.0" text-anchor="middle">Colony/Europe/Port</text>
+<text x="735.0" y="661.0" text-anchor="middle">Panels (host handler)</text>
+<rect x="910" y="168.66666666666669" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="1025.0" y="190.66666666666669" text-anchor="middle">client InGameController</text>
+<text x="1025.0" y="207.66666666666669" text-anchor="middle">.loadCargo</text>
+<rect x="910" y="382.00000000000006" width="230" height="56" rx="8" fill="#eeeeee" stroke="#7b1fa2" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="1025.0" y="404.00000000000006" text-anchor="middle">QuickActionMenu</text>
+<text x="1025.0" y="421.00000000000006" text-anchor="middle">(uses canAdd)</text>
+<rect x="910" y="595.3333333333334" width="230" height="56" rx="8" fill="#eeeeee" stroke="#1f4e9a" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="1025.0" y="617.3333333333334" text-anchor="middle">AI TransportMission</text>
+<text x="1025.0" y="634.3333333333334" text-anchor="middle">.tryCargo</text>
+<rect x="1200" y="382.0" width="230" height="56" rx="8" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/>
+<text x="1315.0" y="404.0" text-anchor="middle">server InGameController</text>
+<text x="1315.0" y="421.0" text-anchor="middle">.loadGoods</text>
+<rect x="40" y="722" width="22" height="16" fill="#ffe0e0" stroke="#b00000" stroke-width="2"/><text x="70" y="735">Modify (SIS)</text>
+<rect x="330" y="722" width="22" height="16" fill="#e8f0ff" stroke="#1f4e9a" stroke-width="2"/><text x="360" y="735">Call dependency</text>
+<rect x="620" y="722" width="22" height="16" fill="#e8f0ff" stroke="#8a5a00" stroke-width="2"/><text x="650" y="735">Data dependency</text>
+<rect x="910" y="722" width="22" height="16" fill="#e8f0ff" stroke="#2e7d32" stroke-width="2"/><text x="940" y="735">Configuration (hosts the handler)</text>
+<rect x="1200" y="722" width="22" height="16" fill="#eeeeee" stroke="#7b1fa2" stroke-width="2" stroke-dasharray="6,4"/><text x="1230" y="735">Likely false positive (dashed)</text>
+<text x="40" y="752" font-size="11" fill="#555">Arrow = "the item on the right is reached from the item on the left". Built from jdeps, javap call sites and git co-change on Malekk06/freecol master (3166887ba).</text></svg>

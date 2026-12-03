@@ -1,0 +1,26 @@
+$ jdeps -verbose:class -filter:none build/net/sf/freecol/client/gui | grep -E "-> ...(DefaultTransferHandler|DropTarget|CargoPanel|GoodsLabel)( |$)"
+
+label.CargoLabel         -> panel.CargoPanel
+label.GoodsLabel         -> panel.CargoPanel
+label.MarketLabel        -> panel.CargoPanel
+label.UnitLabel          -> panel.CargoPanel
+panel.CargoPanel         -> label.GoodsLabel
+panel.CargoPanel         -> panel.DefaultTransferHandler
+panel.CargoPanel         -> panel.DropTarget
+panel.ColonyPanel        -> panel.CargoPanel
+panel.ColonyPanel        -> panel.DefaultTransferHandler
+panel.DefaultTransferHandler -> label.GoodsLabel
+panel.DefaultTransferHandler -> panel.CargoPanel
+panel.DefaultTransferHandler -> panel.DropTarget
+panel.DropListener       -> panel.DefaultTransferHandler
+panel.EuropePanel        -> panel.CargoPanel
+panel.EuropePanel        -> panel.DefaultTransferHandler
+panel.GoodsTypePanel     -> panel.DropTarget
+panel.ImageSelection     -> panel.DefaultTransferHandler
+panel.PortPanel          -> panel.CargoPanel
+panel.PortPanel          -> panel.DefaultTransferHandler
+panel.QuickActionMenu    -> label.GoodsLabel
+panel.QuickActionMenu    -> panel.CargoPanel
+panel.report.ReportProductionPanel -> label.GoodsLabel
+panel.report.ReportUnitPanel -> label.GoodsLabel
+panel.TradeRouteInputPanel -> panel.DefaultTransferHandler
