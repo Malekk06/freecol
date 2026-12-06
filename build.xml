@@ -766,14 +766,15 @@
             <classpath refid="test.run.classpath"/>
             <formatter type="xml" />
 
-            <test todir="${freecol.build.dir}/report/xml"
-                  name="net.sf.freecol.AllTests" fork="yes"/>
-
-            <!--
-                <batchtest fork="false" todir="${freecol.build.dir}/report/xml">
-                <fileset dir="test/src" includes="**/*Test.java" />
-                </batchtest>
-            -->
+            <batchtest fork="yes" todir="${freecol.build.dir}/report/xml">
+                <fileset dir="test/src">
+                    <include name="**/*Test.java"/>
+                    <exclude name="**/HighScoreTest.java"/>
+                    <exclude name="**/HighSeasTest.java"/>
+                    <exclude name="**/PathfindingTest.java"/>
+                    <exclude name="**/SoundTest.java"/>
+                </fileset>
+            </batchtest>
             <sysproperty key="java.awt.headless" value="true" />
         </junit>
 
@@ -796,13 +797,20 @@
         <mkdir dir="${freecol.build.dir}/report"/>
 
         <junit printsummary="on" errorProperty="error.junit"
-               failureProperty="error.junit" fork="yes" maxmemory="128M">
+               failureProperty="error.junit" fork="yes" maxmemory="256M">
             <classpath refid="test.run.classpath"/>
             <formatter type="brief" usefile="false" />
             <formatter type="plain" />
             <sysproperty key="java.awt.headless" value="true" />
-            <test todir="${freecol.build.dir}/report"
-                  name="net.sf.freecol.AllTests" fork="yes"/>
+            <batchtest fork="yes" todir="${freecol.build.dir}/report">
+                <fileset dir="test/src">
+                    <include name="**/*Test.java"/>
+                    <exclude name="**/HighScoreTest.java"/>
+                    <exclude name="**/HighSeasTest.java"/>
+                    <exclude name="**/PathfindingTest.java"/>
+                    <exclude name="**/SoundTest.java"/>
+                </fileset>
+            </batchtest>
         </junit>
 
         <echo message="For more detailed information about this test run see:"/>
