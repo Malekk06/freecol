@@ -12,7 +12,7 @@ Approved repository baseline `1c272e80d2f8946e096063f6d88eb945a44f789d`.
 | Git history | screenshots/15-git-history.png | Inspected, command and output matched | B2 Figure 4 |
 | Ripgrep source search | screenshots/22-ripgrep-analysis.png | User-captured command and results visually inspected; results match baseline source search | B2 Figure 5 |
 | Codex analysis | screenshots/23-codex-analysis.png | User-captured Phase 2 SIS analysis visually inspected; seventh row partially cropped | AI disclosure Figure 7 |
-| AI prompts | AI_PROMPTS.md | Phase 0 transcribed from the conversation and Phase 1–7 attachments preserved | Disclosure |
+| AI prompts | AI_PROMPTS.md | Concise academic disclosure with verbatim excerpts from the original analysis prompts | Disclosure |
 
 Five genuine tool-output images are embedded and their commands and outputs were checked. A sixth screenshot records Codex's Phase 2 analysis. The original screenshot filenames carry an extra `.png` extension; package copies use single extensions and have matching SHA-256 hashes. Raw source search, jdeps, javap, Git history and compilation outputs exist in the external Phase 3 evidence and command log.
 
