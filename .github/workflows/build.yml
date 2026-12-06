@@ -3,7 +3,10 @@ name: Build
 on:
   push:
     branches:
-      - master
+      - sf-auto-merge
+  pull_request:
+    branches:
+      - sf-auto-merge
     
 jobs:
   build:
@@ -21,13 +24,23 @@ jobs:
         shell: bash
         run: |
           ant -noinput -buildfile build.xml testall
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: build/report/
+          if-no-files-found: ignore
           
       - name: Build artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/sf-auto-merge'
         shell: bash
         run: |
           ant -noinput -buildfile build.xml nightly-release
 
       - uses: "marvinpinto/action-automatic-releases@latest"
+        if: github.event_name == 'push' && github.ref == 'refs/heads/sf-auto-merge'
         with:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
           automatic_release_tag: "latest"
