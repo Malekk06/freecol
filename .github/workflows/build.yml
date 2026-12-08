@@ -24,9 +24,12 @@ jobs:
           java-version: '11'
       
       - name: Run tests
+        id: coverage
         shell: bash
         run: |
-          ant -noinput -buildfile build.xml testall
+          ant -noinput -buildfile build.xml test-coverage
+          test -s build/coverage/index.html
+          test -s build/coverage/jacoco.xml
 
       - name: Upload test reports
         if: always()
@@ -35,6 +38,20 @@ jobs:
           name: test-reports
           path: build/report/
           if-no-files-found: ignore
+
+      - name: Summarize coverage
+        if: always()
+        env:
+          COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
+        run: python3 test/coverage-summary.py
+
+      - name: Upload JaCoCo coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-coverage
+          path: build/coverage/
+          if-no-files-found: error
           
       - name: Build artifacts
         if: github.event_name == 'push' && github.ref == 'refs/heads/sf-auto-merge'
