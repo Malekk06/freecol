@@ -3,7 +3,7 @@
 <!-- This file includes targets for building FreeCol,
      the metaserver, distribution packages, running tests
      and creating documentation. -->
-<project name="FreeCol" default="package">
+<project name="FreeCol" default="package" xmlns:jacoco="antlib:org.jacoco.ant">
     <description>
         This file includes targets for building FreeCol,
         the metaserver, distribution packages, running tests
@@ -64,6 +64,15 @@
         <path refid="junit.classpath"/>
         <path refid="libraries.classpath" />
     </path>
+
+    <!-- Keep the temporary exclusions shared by all batch test targets. -->
+    <patternset id="test.selection">
+        <include name="**/*Test.java"/>
+        <exclude name="**/HighScoreTest.java"/>
+        <exclude name="**/HighSeasTest.java"/>
+        <exclude name="**/PathfindingTest.java"/>
+        <exclude name="**/SoundTest.java"/>
+    </patternset>
 
     <condition property="isOsUnixLike">
         <os family="unix" />
@@ -768,11 +777,7 @@
 
             <batchtest fork="yes" todir="${freecol.build.dir}/report/xml">
                 <fileset dir="test/src">
-                    <include name="**/*Test.java"/>
-                    <exclude name="**/HighScoreTest.java"/>
-                    <exclude name="**/HighSeasTest.java"/>
-                    <exclude name="**/PathfindingTest.java"/>
-                    <exclude name="**/SoundTest.java"/>
+                    <patternset refid="test.selection"/>
                 </fileset>
             </batchtest>
             <sysproperty key="java.awt.headless" value="true" />
@@ -804,17 +809,113 @@
             <sysproperty key="java.awt.headless" value="true" />
             <batchtest fork="yes" todir="${freecol.build.dir}/report">
                 <fileset dir="test/src">
-                    <include name="**/*Test.java"/>
-                    <exclude name="**/HighScoreTest.java"/>
-                    <exclude name="**/HighSeasTest.java"/>
-                    <exclude name="**/PathfindingTest.java"/>
-                    <exclude name="**/SoundTest.java"/>
+                    <patternset refid="test.selection"/>
                 </fileset>
             </batchtest>
         </junit>
 
         <echo message="For more detailed information about this test run see:"/>
         <echo message="${freecol.build.dir}/report/TEST-net.sf.freecol.AllTests.txt"/>
+        <fail if="error.junit" message="Automated Unit Tests failed."/>
+    </target>
+
+    <!-- Use an isolated build tree: never clean the ordinary compiled classes. -->
+    <target name="test-coverage" description="Runs the discovered tests with JaCoCo coverage">
+        <fail if="skip.dist.test" message="Coverage cannot run when skip.dist.test is set."/>
+        <!-- Do not traverse links or junctions when clearing generated outputs. -->
+        <fail message="Coverage cleanup on Windows requires Ant 1.10.16 or newer for junction safety.">
+            <condition><and><os family="windows"/><not><antversion atleast="1.10.16"/></not></and></condition>
+        </fail>
+        <fail message="Coverage requires build to be a real directory, not a link or junction.">
+            <condition><and>
+                <available file="${basedir}/build" type="dir"/>
+                <resourcecount count="0">
+                    <dirset dir="${basedir}" includes="build" followsymlinks="false"/>
+                </resourcecount>
+            </and></condition>
+        </fail>
+        <delete includeemptydirs="true" removeNotFollowedSymlinks="true">
+            <fileset dir="${basedir}" followsymlinks="false" defaultexcludes="false">
+                <include name="build/jacoco-work/**"/>
+                <include name="build/coverage/**"/>
+                <include name="build/report/**"/>
+                <include name="build/jacoco.exec"/>
+            </fileset>
+        </delete>
+        <antcall target="coverage-run">
+            <param name="freecol.build.dir" location="${basedir}/build/jacoco-work/classes"/>
+        </antcall>
+    </target>
+
+    <target name="coverage-check-path">
+        <property name="coverage.expected.build.dir" location="${basedir}/build/jacoco-work/classes"/>
+        <condition property="coverage.build.path.ok">
+            <equals arg1="${freecol.build.dir}" arg2="${coverage.expected.build.dir}"/>
+        </condition>
+        <fail unless="coverage.build.path.ok" message="Coverage requires its isolated build directory."/>
+    </target>
+
+    <!-- Capture production bytecode before build-unit-tests compiles test helpers. -->
+    <target name="coverage-snapshot" depends="coverage-check-path,build">
+        <mkdir dir="${basedir}/build/jacoco-work/production"/>
+        <copy todir="${basedir}/build/jacoco-work/production">
+            <fileset dir="${freecol.build.dir}" includes="**/*.class"/>
+        </copy>
+    </target>
+
+    <target name="coverage-run" depends="coverage-snapshot,build-unit-tests">
+        <!-- Detect test compilation overwriting any production class. -->
+        <resourcecount property="coverage.changed.classes">
+            <fileset dir="${basedir}/build/jacoco-work/production" includes="**/*.class">
+                <different targetdir="${freecol.build.dir}" ignoreFileTimes="true"/>
+            </fileset>
+        </resourcecount>
+        <fail message="Production classes changed during test compilation.">
+            <condition><not><equals arg1="${coverage.changed.classes}" arg2="0"/></not></condition>
+        </fail>
+        <taskdef uri="antlib:org.jacoco.ant" resource="org/jacoco/ant/antlib.xml"
+                 classpath="${basedir}/test/lib/jacocoant.jar"/>
+        <mkdir dir="${basedir}/build/report/xml"/>
+        <jacoco:coverage destfile="${basedir}/build/jacoco.exec" append="true">
+            <junit printsummary="on" errorProperty="error.junit"
+                   failureProperty="error.junit" fork="yes" maxmemory="256M">
+                <classpath refid="test.run.classpath"/>
+                <formatter type="xml"/>
+                <batchtest fork="yes" todir="${basedir}/build/report/xml">
+                    <fileset dir="test/src"><patternset refid="test.selection"/></fileset>
+                </batchtest>
+                <sysproperty key="java.awt.headless" value="true"/>
+            </junit>
+        </jacoco:coverage>
+        <junitreport todir="${basedir}/build/report">
+            <fileset dir="${basedir}/build/report/xml" includes="TEST-*.xml"/>
+            <report todir="${basedir}/build/report"/>
+        </junitreport>
+        <!-- A forked JVM can write JaCoCo data even when no tests execute. -->
+        <xslt in="${basedir}/build/report/TESTS-TestSuites.xml"
+              out="${basedir}/build/jacoco-work/executed-tests.txt"
+              style="${basedir}/test/coverage-test-count.xsl"/>
+        <loadfile property="coverage.executed.tests"
+                  srcFile="${basedir}/build/jacoco-work/executed-tests.txt"/>
+        <fail message="Coverage requires at least one executed test.">
+            <condition><not><matches string="${coverage.executed.tests}" pattern="^[1-9][0-9]*$"/></not></condition>
+        </fail>
+        <condition property="coverage.data.present">
+            <and>
+                <available file="${basedir}/build/jacoco.exec"/>
+                <length file="${basedir}/build/jacoco.exec" length="0" when="greater"/>
+            </and>
+        </condition>
+        <fail unless="coverage.data.present" message="JaCoCo execution data is missing or empty."/>
+        <jacoco:report>
+            <executiondata><file file="${basedir}/build/jacoco.exec"/></executiondata>
+            <structure name="FreeCol">
+                <classfiles><fileset dir="${basedir}/build/jacoco-work/production" includes="**/*.class"/></classfiles>
+                <sourcefiles encoding="UTF-8"><fileset dir="${freecol.src.dir}"/></sourcefiles>
+            </structure>
+            <html destdir="${basedir}/build/coverage"/>
+            <xml destfile="${basedir}/build/coverage/jacoco.xml"/>
+        </jacoco:report>
         <fail if="error.junit" message="Automated Unit Tests failed."/>
     </target>
 
