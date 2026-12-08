@@ -19,6 +19,9 @@ src/*.MF
 build/installer/
 build/net/
 build/dependencies.txt
+build/jacoco-work/
+build/jacoco.exec
+build/coverage/
 doc/specification_*.html
 doc/*.aux
 doc/*.idx
