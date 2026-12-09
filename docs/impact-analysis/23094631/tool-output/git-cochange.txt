@@ -1,0 +1,29 @@
+$ git log --since=2015-01-01 -- src/net/sf/freecol/client/gui/panel/DefaultTransferHandler.java, keeping only commits that touch at most 10 files (drops copyright/import sweeps)
+
+      5 client/gui/panel/DragListener.java
+      3 client/gui/panel/TradeRouteInputPanel.java
+      3 client/gui/panel/QuickActionMenu.java
+      3 client/gui/panel/ColonyPanel.java
+      3 client/gui/panel/CargoPanel.java
+      2 server/control/InGameController.java
+      2 client/gui/panel/EuropePanel.java
+      2 client/gui/panel/AbstractGoodsLabel.java
+      2 client/gui/label/AbstractGoodsLabel.java
+      2 client/gui/ImageLibrary.java
+      2 client/control/InGameController.java
+      1 test/server/model/ServerPlayerTest.java
+
+small commits touching DefaultTransferHandler: 19
+
+d2d0baa68 2023-12-28 Some code cleaning of amount types when dragging.
+4d5efcb91 2023-12-28 Check the validity of goods transfers (except equipping units) before showing the dialog where the player can set the amount (BR#3344).
+ceabcf470 2021-01-26 Split out GoodsTypePanel, fixing TradeRouteInputPanel dragging.
+f2ed2e2c1 2021-01-29 TradeRouteCargoLabel -> GoodsTypeLabel.
+1ea053a23 2017-11-12 Clear partial movement on transfer between units, BR#3104.
+59ef814fe 2017-11-12 Bigger clean up in DefaultTransferHandler.
+6231e2220 2017-11-12 Cleanup in DefaultTransferHandler.
+ff2734bcb 2016-12-16 Move all goods, IR#199, from Brian Kim, Louise Zhang, Seongmin Park and Michael Jeffers
+4d7061132 2015-07-31 New hotkey: Move all cargo with Control key pressed down.
+4fba3ed56 2015-06-14 Fix overreach of goods transfer size setting, BR#2865.
+1684cf3b9 2015-06-11 Add DropTarget.suggested for partial amount loads.
+24e434b59 2015-03-12 Correctly name AbstractGoods.getGoods() as getAbstractGoods() and clean up GoodsLabel.
