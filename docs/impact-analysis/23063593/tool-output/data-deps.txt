@@ -1,0 +1,51 @@
+$ grep -rn "gameUUID\|GAME_UUID_TAG\|getGameUUID\|getUUID()" src --include=*.java | grep -i "highscore\|Game.java\|uuid"
+src/net/sf/freecol/common/model/HighScore.java:118:    private UUID gameUUID;
+src/net/sf/freecol/common/model/HighScore.java:164:        this.gameUUID = game.getUUID();
+src/net/sf/freecol/common/model/HighScore.java:243:    public final UUID getGameUUID() {
+src/net/sf/freecol/common/model/HighScore.java:244:        return this.gameUUID;
+src/net/sf/freecol/common/model/HighScore.java:370:        final UUID uuid = highScore.getGameUUID();
+src/net/sf/freecol/common/model/HighScore.java:375:                if (uuid.compareTo(hs.getGameUUID()) == 0
+src/net/sf/freecol/common/model/HighScore.java:504:        this.gameUUID = o.getGameUUID();
+src/net/sf/freecol/common/model/HighScore.java:526:    private static final String GAMEUUID_TAG = "gameUUID";
+src/net/sf/freecol/common/model/HighScore.java:559:        xw.writeAttribute(GAMEUUID_TAG, gameUUID);
+src/net/sf/freecol/common/model/HighScore.java:621:            gameUUID = UUID.fromString(str);
+src/net/sf/freecol/common/model/HighScore.java:623:            gameUUID = nullUUID;
+155:    /** Game UUID, persistent in savegame files */
+156:    private UUID uuid = UUID.randomUUID();
+744:    public UUID getUUID () {
+1612:        this.uuid = o.getUUID();
+1646:    private static final String UUID_TAG = "UUID";
+1665:        xw.writeAttribute(UUID_TAG, getUUID());
+1739:        String str = xr.getAttribute(UUID_TAG, (String)null);
+1741:            this.uuid = UUID.randomUUID();
+1744:                UUID u = UUID.fromString(str);
+
+$ grep -rn "HIGH_SCORE\|getHighScoreFile\|highScoreFile" src --include=*.java
+src/net/sf/freecol/common/model/HighScore.java:65:    public static final int NUMBER_OF_HIGH_SCORES = 10;
+src/net/sf/freecol/common/model/HighScore.java:344:    private static final String HIGH_SCORES_TAG = "highScores";
+src/net/sf/freecol/common/model/HighScore.java:353:        if (scores.size() > NUMBER_OF_HIGH_SCORES) {
+src/net/sf/freecol/common/model/HighScore.java:354:            scores = scores.subList(0, NUMBER_OF_HIGH_SCORES - 1);
+src/net/sf/freecol/common/model/HighScore.java:385:        if (nScores >= NUMBER_OF_HIGH_SCORES) {
+src/net/sf/freecol/common/model/HighScore.java:422:        File hsf = FreeColDirectories.getHighScoreFile();
+src/net/sf/freecol/common/model/HighScore.java:471:        File hsf = FreeColDirectories.getHighScoreFile();
+src/net/sf/freecol/common/model/HighScore.java:476:                xw.writeStartElement(HIGH_SCORES_TAG);
+src/net/sf/freecol/common/networking/GameEndedMessage.java:39:    private static final String HIGH_SCORE_TAG = "highScore";
+src/net/sf/freecol/common/networking/GameEndedMessage.java:51:              HIGH_SCORE_TAG, String.valueOf(highScore));
+src/net/sf/freecol/common/networking/GameEndedMessage.java:63:        super(TAG, xr, WINNER_TAG, HIGH_SCORE_TAG);
+src/net/sf/freecol/common/networking/GameEndedMessage.java:123:        return getStringAttribute(HIGH_SCORE_TAG);
+src/net/sf/freecol/common/io/FreeColDirectories.java:74:    private static final String HIGH_SCORE_FILE = "HighScores.xml";
+src/net/sf/freecol/common/io/FreeColDirectories.java:800:    public static File getHighScoreFile() {
+src/net/sf/freecol/common/io/FreeColDirectories.java:801:        return new File(getUserDataDirectory(), HIGH_SCORE_FILE);
+
+$ grep -rn "highscores\.\(yes\|no\)" data/strings src
+data/strings/FreeColMessages.properties:2951:highscores.no=You did not exceed the current high score.
+data/strings/FreeColMessages.properties:2952:highscores.yes=You achieved a new high score!
+src/net/sf/freecol/client/control/InGameController.java:3662:            : ((high) ? "highscores.yes" : "highscores.no"));
+
+$ grep -rn "\"highScore\"\|HIGH_SCORE_TAG" src --include=*.java
+src/net/sf/freecol/server/control/InGameController.java:3455:                        "highScore", Boolean.toString(highScore));
+src/net/sf/freecol/common/model/HighScore.java:55:    public static final String TAG = "highScore";
+src/net/sf/freecol/common/networking/GameEndedMessage.java:39:    private static final String HIGH_SCORE_TAG = "highScore";
+src/net/sf/freecol/common/networking/GameEndedMessage.java:51:              HIGH_SCORE_TAG, String.valueOf(highScore));
+src/net/sf/freecol/common/networking/GameEndedMessage.java:63:        super(TAG, xr, WINNER_TAG, HIGH_SCORE_TAG);
+src/net/sf/freecol/common/networking/GameEndedMessage.java:123:        return getStringAttribute(HIGH_SCORE_TAG);

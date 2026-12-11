@@ -1,0 +1,63 @@
+digraph ripple {
+  graph [rankdir=LR, newrank=true, splines=true, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.25, ranksep=0.9, pad=0.3,
+         label="Ripple effect of the CR: \"Each game appears at most once in the High Scores report\"\nArrow X -> Y means \"Y depends on X\" (change in X can ripple to Y)\n "];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=10, color="#555555"];
+
+  subgraph cluster_sis { label="SIS (level 0) - modify"; style="rounded,filled"; fillcolor="#fde2e2"; color="#c0392b"; fontsize=14;
+    checkHS  [label="HighScore.checkHighScore()\ncommon/model/HighScore.java L366", fillcolor="#f5b7b1"];
+    tidy     [label="HighScore.tidyScores()\ncommon/model/HighScore.java L352", fillcolor="#f5b7b1"];
+    sRetire  [label="server InGameController.retire()\nserver/control/InGameController.java L3449", fillcolor="#f5b7b1"];
+    cRetire  [label="FreeColClient.retire()\nclient/FreeColClient.java L998", fillcolor="#f5b7b1"];
+    hsTest   [label="HighScoreTest.testAddHighScore()\n+ common/model/AllTests.java", fillcolor="#f5b7b1"];
+  }
+  subgraph cluster_l1 { label="Level 1"; style="rounded,filled"; fillcolor="#fff3d6"; color="#d4a017"; fontsize=14;
+    newHS   [label="HighScore.newHighScore()", fillcolor="#fde9b0"];
+    loadHS  [label="HighScore.loadHighScores()", fillcolor="#fde9b0"];
+    saveHS  [label="HighScore.saveHighScores()", fillcolor="#fde9b0"];
+    file    [label="HighScores.xml\n(FreeColDirectories.getHighScoreFile)", shape=cylinder, fillcolor="#fde9b0"];
+    uuid    [label="HighScore.gameUUID  <-  Game.uuid\n(persisted in savegame)", shape=note, fillcolor="#fde9b0"];
+    retireMsg [label="RetireMessage.serverHandler()", fillcolor="#fde9b0"];
+    retireAct [label="RetireAction.actionPerformed()", fillcolor="#fde9b0"];
+    cHigh   [label="client InGameController.highScore(Boolean)", fillcolor="#fde9b0"];
+    hsMsg   [label="HighScoresMessage", fillcolor="#fde9b0"];
+  }
+  subgraph cluster_l2 { label="Level 2"; style="rounded,filled"; fillcolor="#e3f1fb"; color="#2e86c1"; fontsize=14;
+    endTurn [label="server InGameController.endTurn()\n(victory path, L2143)", fillcolor="#c6e2f5"];
+    getHS   [label="server InGameController.getHighScores()", fillcolor="#c6e2f5"];
+    reportAct [label="ReportHighScoresAction.actionPerformed()", fillcolor="#c6e2f5"];
+    hsHandler [label="client InGameController.highScoresHandler()", fillcolor="#c6e2f5"];
+    gameEnded [label="GameEndedMessage (highScore flag)\n-> client gameEndedHandler()", fillcolor="#c6e2f5"];
+    strings [label="FreeColMessages.properties\nhighscores.yes / highscores.no", shape=note, fillcolor="#c6e2f5"];
+  }
+  subgraph cluster_l3 { label="Level 3"; style="rounded,filled"; fillcolor="#e8f6ec"; color="#27ae60"; fontsize=14;
+    endTurnMsg [label="EndTurnMessage.serverHandler()", fillcolor="#c9ebd3"];
+    gui     [label="GUI / SwingGUI / Widgets\n.showHighScoresPanel()", fillcolor="#c9ebd3"];
+    panel   [label="ReportHighScoresPanel\n(High Scores table)", fillcolor="#c9ebd3"];
+  }
+
+  checkHS -> newHS   [label="call"];
+  tidy    -> newHS   [label="call"];
+  tidy    -> loadHS  [label="call"];
+  tidy    -> saveHS  [label="call"];
+  checkHS -> hsTest  [label="call (test)", style=dashed];
+  uuid -> checkHS [label="data (read by)", color="#8e44ad", fontcolor="#8e44ad", constraint=false];
+  saveHS  -> file    [label="data (writes)", color="#8e44ad", fontcolor="#8e44ad"];
+  file -> loadHS [label="data (read by)", color="#8e44ad", fontcolor="#8e44ad", constraint=false];
+  sRetire -> retireMsg [label="call"];
+  cRetire -> retireAct [label="call"];
+  cRetire -> cHigh   [label="call (removed)", style=dotted];
+  sRetire -> hsMsg   [label="data (new reply)", color="#8e44ad", fontcolor="#8e44ad"];
+  cRetire -> checkHS [label="co-change: same commit\nc6177db77 (FreeColClient.java + HighScore.java)", color="#e67e22", fontcolor="#e67e22", style=dashed, dir=none, constraint=false];
+
+  newHS   -> endTurn  [label="call"];
+  loadHS  -> getHS    [label="call"];
+  cHigh   -> reportAct [label="call"];
+  hsMsg   -> hsHandler [label="call"];
+  newHS   -> gameEnded [label="data (boolean)", color="#8e44ad", fontcolor="#8e44ad"];
+  cHigh   -> strings  [label="config (key)", color="#16a085", fontcolor="#16a085"];
+
+  endTurn  -> endTurnMsg [label="call"];
+  hsHandler -> gui      [label="call"];
+  gui      -> panel     [label="call"];
+}

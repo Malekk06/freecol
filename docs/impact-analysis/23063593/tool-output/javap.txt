@@ -1,0 +1,33 @@
+$ javap -c -p <class> | grep -n "invoke.*HighScore\.\|ServerAPI.retire\|InGameController.highScore\|FreeColClient.retire"
+
+== net/sf/freecol/server/control/InGameController.class
+   in public net.sf.freecol.common.networking.ChangeSet endTurn(net.sf.freecol.server.model.ServerPlayer);
+      616: invokestatic  #1871               // Method net/sf/freecol/common/model/HighScore.newHighScore:(Lnet/sf/freecol/common/model/Player;)Z
+   in public net.sf.freecol.common.networking.ChangeSet getHighScores(net.sf.freecol.server.model.ServerPlayer, java.lang.String);
+      6: invokestatic  #2042               // Method net/sf/freecol/common/model/HighScore.loadHighScores:()Ljava/util/List;
+   in public net.sf.freecol.common.networking.ChangeSet retire(net.sf.freecol.server.model.ServerPlayer);
+      1: invokestatic  #1871               // Method net/sf/freecol/common/model/HighScore.newHighScore:(Lnet/sf/freecol/common/model/Player;)Z
+
+== net/sf/freecol/client/FreeColClient.class
+   in public void retire();
+      36: invokevirtual #630                // Method net/sf/freecol/common/networking/ServerAPI.retire:()Z
+   in public void retire();
+      48: invokevirtual #642                // Method net/sf/freecol/client/control/InGameController.highScore:(Ljava/lang/Boolean;)Z
+
+== net/sf/freecol/common/networking/HighScoresMessage.class
+   in public void clientHandler(net.sf.freecol.client.FreeColClient);
+      17: invokevirtual #86                 // Method net/sf/freecol/client/control/InGameController.highScoresHandler:(Ljava/lang/String;Ljava/util/List;)V
+   in public net.sf.freecol.common.networking.ChangeSet serverHandler(net.sf.freecol.server.FreeColServer, net.sf.freecol.server.model.ServerPlayer);
+      10: invokevirtual #99                 // Method net/sf/freecol/server/control/InGameController.getHighScores:(Lnet/sf/freecol/server/model/ServerPlayer;Ljava/lang/String;)Lnet/sf/freecol/common/networking/ChangeSet;
+
+== net/sf/freecol/common/networking/RetireMessage.class
+   in public net.sf.freecol.common.networking.ChangeSet serverHandler(net.sf.freecol.server.FreeColServer, net.sf.freecol.server.model.ServerPlayer);
+      6: invokevirtual #18                 // Method net/sf/freecol/server/control/InGameController.retire:(Lnet/sf/freecol/server/model/ServerPlayer;)Lnet/sf/freecol/common/networking/ChangeSet;
+
+== net/sf/freecol/client/gui/action/ReportHighScoresAction.class
+   in public void actionPerformed(java.awt.event.ActionEvent);
+      5: invokevirtual #15                 // Method net/sf/freecol/client/control/InGameController.highScore:(Ljava/lang/Boolean;)Z
+
+== net/sf/freecol/client/gui/action/RetireAction.class
+   in public void actionPerformed(java.awt.event.ActionEvent);
+      4: invokevirtual #37                 // Method net/sf/freecol/client/FreeColClient.retire:()V
