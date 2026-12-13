@@ -7,12 +7,12 @@ Malek Shamsy Basha, 23094631. Branch `assignment_MALEK` on Malekk06/freecol, ana
 **CR:** When the player drags goods from a colony warehouse onto a wagon or ship that has only part of the space left, the transfer is cancelled and nothing moves. After the change, a plain drag should load the amount that fits, for example 10 of 20 ore when only 10 units of space are left.
 Issue: https://github.com/FreeCol/freecol/issues/109 (moved to SourceForge improvement request #241).
 
-**Classification: corrective.** The game already knows how much fits: Shift-drag suggests the right amount, and `GoodsLabel.addCargo` already loads only what fits. The plain drag rejects the move before it gets that far. The user gets no error and no load, which is behaviour that doesn't match what the feature is meant to do. It isn't new functionality (perfective) or an environment change (adaptive).
+**Classification: perfective.** The upstream project files this as an improvement request (SourceForge #241), not a bug. The cancel isn't a fault: it comes from a validity check that was added on purpose (commit `4d5efcb91`, BR#3344). The CR asks for better usability on a working feature: load what fits instead of refusing the whole drag. That is a user-requested enhancement, so it is perfective. It doesn't fix a fault (corrective) or respond to an environment change (adaptive). The pieces already exist: Shift-drag suggests the right amount, and `GoodsLabel.addCargo` already loads only what fits.
 
 ## A2. Position impact analysis in the maintenance process
 
 In the IEEE 1219 process, impact analysis sits in the **Analysis** phase, after Problem/modification identification and classification, and before Design.
-- **Input:** the validated CR (#109, classified as corrective), the source code, and whatever documentation exists. For FreeCol that's mostly Javadoc and git history.
+- **Input:** the validated CR (#109, classified as perfective), the source code, and whatever documentation exists. For FreeCol that's mostly Javadoc and git history.
 - **Decision it supports:** whether to accept the CR and where to fix it. Here that means which class to change so that drags into a ship or wagon are clamped, while drags into a warehouse, Europe or a trade route behave as before. It also gives the size and risk of the change, so it can be scheduled.
 
 ## A3. Define the impact sets
@@ -21,7 +21,7 @@ In the IEEE 1219 process, impact analysis sits in the **Analysis** phase, after 
 - **CIS (Candidate Impact Set):** everything the analysis says might be affected: the SIS plus everything reached from it through call, data, inheritance, configuration or co-change links. For this CR: the DropTarget implementations, `CargoPanel`, `Unit`'s capacity checks, the client and server load paths, and the panels that host the transfer handler (see B3).
 - **AIS (Actual Impact Set):** what really has to change, known only after the fix is made. I expect only `importGoods()`, plus possibly a unit test.
 - **FPIS (False Positive Impact Set):** items in the CIS that turn out not to be affected. For this CR: `QuickActionMenu` and the AI's `TransportMission.tryCargo`, which share `Unit.canAdd` and `getLoadableAmount` but never go through drag and drop.
-- **DIS (Discovered Impact Set):** items affected that the CIS missed. For this CR: the keyboard modifiers in `DragListener` that choose the amount mode, which no call-graph tool connects to the amount logic (see B4).
+- **DIS (Discovered Impact Set):** items affected that are not in the CIS. For this CR: the market drag in `DefaultTransferHandler.importMarket` → `MarketLabel.addCargo`, and the drop redirects in `DefaultTransferHandler.importData` that send goods dropped on a carrier's icon or on a cargo label to the `CargoPanel` (see B4).
 
 ## A4. Traceability vs dependency analysis
 
@@ -91,7 +91,11 @@ AI use: Tools: Claude Code and OpenAI Codex. Exact prompt: “Work in /home/doct
 
 **Likely false positive:** `TransportMission.tryCargo`. It calls the same `getLoadableAmount` and `getNoAddReason`, but the CR doesn't change those methods, only how the GUI uses them. The AI never drags.
 
-**Possible DIS, missed by the tools:**
+**DIS, found by reading the code around the SIS after the CIS was built (not in B3):**
+- `DefaultTransferHandler.importMarket` → `MarketLabel.addCargo` (MarketLabel.java:164). Dragging goods from the Europe market onto a ship never calls `accepts`, and `addCargo` already buys only `getLoadableAmount`. So the market drag already does what the CR asks, and the fixed warehouse drag must behave the same way. javap listed `MarketLabel.addCargo`, but I left it out of the CIS because it isn't on the warehouse path.
+- The drop redirects in `DefaultTransferHandler.importData` (DefaultTransferHandler.java:587–618). Goods dropped on a carrier's icon in port select that carrier and go to the port panel's `CargoPanel`. Goods dropped on a label already in the cargo go to the enclosing panel. Both then call `importGoods`, so the new clamp also applies to these gestures and they need a retest. The CIS followed `importGoods` down to its callees and missed this caller.
+
+**CIS items the tools link only weakly (already in B3, so not DIS):**
 - `DragListener` decides the amount mode from keyboard modifiers at runtime, in the event at DragListener.java:136. No static call links it to the amount check in `importGoods`, only the label's `amountType` field. A clamp in the default branch must not change Shift, Shift+Alt or Ctrl behaviour.
 - The warehouse `suggested()` returns free warehouse space. If the clamp were written as "always use `suggested()`", drags into the warehouse would silently drop goods. Only reading the code shows this, not the dependency tools.
 
@@ -99,7 +103,7 @@ AI use: Tools: Claude Code and OpenAI Codex. Exact prompt: “Work in /home/doct
 
 **Size:**
 - Modify 1 method (`importGoods`, about 5 lines) and add 1 unit or GUI test.
-- Retest about 10 components: drags into a ship and a wagon, into the warehouse, and in Europe; Shift, Shift+Alt and Ctrl drags; and the server load.
+- Retest the 12 components that B3 marks retest (every CIS row except the SIS and `TransportMission.tryCargo`), plus the 2 DIS items from B4, so 14 retests in all. In practice: drags into a ship and a wagon, into the warehouse, and in Europe from the warehouse and the market; drops on a carrier's icon; Shift, Shift+Alt and Ctrl drags; and the server load.
 
 **Risk: medium.** The code change is small, but `importGoods` handles every goods drag in the game, in colonies, Europe and ports. A wrong condition changes behaviour in places the CR doesn't mention, such as the warehouse. There are no existing tests for drag and drop: only `TradeRouteTest` touches nearby code.
 
