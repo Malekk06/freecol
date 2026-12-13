@@ -771,7 +771,7 @@
                     <include name="**/*Test.java"/>
                     <exclude name="**/HighScoreTest.java"/>
                     <exclude name="**/HighSeasTest.java"/>
-                    <exclude name="**/PathfindingTest.java"/>
+                    <!-- SoundTest excluded (Member 4, PR #4): needs a real audio mixer and fails headless with "Mixer not supported"; testClassic also uses a stale TC path and sound IDs. -->
                     <exclude name="**/SoundTest.java"/>
                 </fileset>
             </batchtest>
@@ -807,7 +807,7 @@
                     <include name="**/*Test.java"/>
                     <exclude name="**/HighScoreTest.java"/>
                     <exclude name="**/HighSeasTest.java"/>
-                    <exclude name="**/PathfindingTest.java"/>
+                    <!-- SoundTest excluded (Member 4, PR #4): needs a real audio mixer and fails headless with "Mixer not supported"; testClassic also uses a stale TC path and sound IDs. -->
                     <exclude name="**/SoundTest.java"/>
                 </fileset>
             </batchtest>
