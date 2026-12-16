@@ -1,0 +1,29 @@
+$ git blame -L 366,393 src/net/sf/freecol/common/model/HighScore.java --date=short
+17403824f7 (Mike Pope        2021-04-11 366)     public static int checkHighScore(HighScore highScore,
+17403824f7 (Mike Pope        2021-04-11 367)                                      List<HighScore> scores) {
+17403824f7 (Mike Pope        2021-04-11 368)         final int nScores = scores.size();
+17403824f7 (Mike Pope        2021-04-11 369)         final int score = highScore.getScore();
+17403824f7 (Mike Pope        2021-04-11 370)         final UUID uuid = highScore.getGameUUID();
+17403824f7 (Mike Pope        2021-04-11 371)         if (uuid.compareTo(nullUUID) != 0) {
+17403824f7 (Mike Pope        2021-04-11 372)             // UUID is valid, check for duplicate games
+17403824f7 (Mike Pope        2021-04-11 373)             for (int i = nScores-1; i >= 0; i--) {
+17403824f7 (Mike Pope        2021-04-11 374)                 HighScore hs = scores.get(i);
+17403824f7 (Mike Pope        2021-04-11 375)                 if (uuid.compareTo(hs.getGameUUID()) == 0
+17403824f7 (Mike Pope        2021-04-11 376)                     && score > hs.getScore()) return i; // Replac
+17403824f7 (Mike Pope        2021-04-11 377)             }
+17403824f7 (Mike Pope        2021-04-11 378)         }
+c6177db774 (Stian Grenborgen 2023-05-06 379)         if (score < 0) {
+c6177db774 (Stian Grenborgen 2023-05-06 380)             return -1;
+c6177db774 (Stian Grenborgen 2023-05-06 381)         }
+c6177db774 (Stian Grenborgen 2023-05-06 382)         if (nScores == 0) {
+c6177db774 (Stian Grenborgen 2023-05-06 383)             return 0;
+c6177db774 (Stian Grenborgen 2023-05-06 384)         }
+c6177db774 (Stian Grenborgen 2023-05-06 385)         if (nScores >= NUMBER_OF_HIGH_SCORES) {
+c6177db774 (Stian Grenborgen 2023-05-06 386)             if (score > scores.get(nScores-1).getScore()) {
+c6177db774 (Stian Grenborgen 2023-05-06 387)                 return nScores - 1;
+c6177db774 (Stian Grenborgen 2023-05-06 388)             }
+c6177db774 (Stian Grenborgen 2023-05-06 389)             return -1;
+c6177db774 (Stian Grenborgen 2023-05-06 390)         }
+c6177db774 (Stian Grenborgen 2023-05-06 391)         return nScores;
+18c75d696b (Mike Pope        2014-06-02 392)     }
+18c75d696b (Mike Pope        2014-06-02 393) 

@@ -1,0 +1,32 @@
+$ for h in $(git log --follow --format=%h -- .../HighScore.java); do n=$(git show --name-only --format= $h | wc -l); [ $n -le 15 ] && git show --name-only --format= $h; done | sort | uniq -c | sort -rn
+# (commits touching more than 15 files, e.g. copyright bumps and mass refactors, are excluded)
+     33 src/net/sf/freecol/common/model/HighScore.java
+     10 src/net/sf/freecol/server/FreeColServer.java
+     10 src/net/sf/freecol/client/gui/panel/ReportHighScoresPanel.java
+      7 src/net/sf/freecol/client/gui/Canvas.java
+      6 src/net/sf/freecol/client/FreeColClient.java
+      5 src/net/sf/freecol/server/control/InGameInputHandler.java
+      4 src/net/sf/freecol/common/model/Specification.java
+      4 src/net/sf/freecol/common/model/Player.java
+      4 src/net/sf/freecol/client/gui/i18n/FreeColMessages.properties
+      4 src/net/sf/freecol/client/gui/action/ReportHighScoresAction.java
+      4 src/net/sf/freecol/client/control/InGameController.java
+      3 src/net/sf/freecol/server/model/ServerPlayer.java
+      3 src/net/sf/freecol/server/control/InGameController.java
+      3 src/net/sf/freecol/common/networking/ServerAPI.java
+      2 test/src/net/sf/freecol/util/test/FreeColTestCase.java
+# focused commits counted: 33
+
+$ git show --stat --format="%h %ad %an%n    %s" --date=short 17403824f c6177db77
+17403824f 2021-04-11 Mike Pope
+    Add UUID to high score file, IR#226, GHPR#72.
+ src/net/sf/freecol/common/model/Game.java               |  2 +-
+ src/net/sf/freecol/common/model/HighScore.java          | 92 ++++++++++++++++++++++++++++---------
+ test/src/net/sf/freecol/common/model/HighScoreTest.java | 50 ++++++++++++++++++++
+ 3 files changed, 121 insertions(+), 23 deletions(-)
+c6177db77 2023-05-06 Stian Grenborgen
+    Highscores can now be added and displayed.
+ CHANGELOG.md                                   |  1 +
+ src/net/sf/freecol/client/FreeColClient.java   |  4 ++--
+ src/net/sf/freecol/common/model/HighScore.java | 17 +++++++++++++----
+ 3 files changed, 16 insertions(+), 6 deletions(-)

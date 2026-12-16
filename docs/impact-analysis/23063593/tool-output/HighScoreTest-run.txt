@@ -1,0 +1,22 @@
+$ ant -lib test/lib/junit.jar test -Dtest=common.model.HighScoreTest
+test:
+    [junit] Running net.sf.freecol.common.model.HighScoreTest
+    [junit] Testsuite: net.sf.freecol.common.model.HighScoreTest
+    [junit] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.456 sec
+    [junit] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.456 sec
+    [junit] 
+    [junit] ------------- Standard Error -----------------
+    [junit] ------------- ---------------- ---------------
+    [junit] Testcase: testAddHighScore(net.sf.freecol.common.model.HighScoreTest):	FAILED
+    [junit] expected:<-1> but was:<1>
+    [junit] junit.framework.AssertionFailedError: expected:<-1> but was:<1>
+    [junit] 	at net.sf.freecol.common.model.HighScoreTest.testAddHighScore(HighScoreTest.java:42)
+    [junit] 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    [junit] 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    [junit] 
+    [junit] 
+    [junit] Test net.sf.freecol.common.model.HighScoreTest FAILED
+     [echo] For more detailed information about this test run see:
+     [echo] ~/freecol/build/TEST-net.sf.freecol.common.model.HighScoreTest.txt
+BUILD SUCCESSFUL
+Total time: 5 seconds
