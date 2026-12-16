@@ -179,7 +179,7 @@ public class GoodsTradeItem extends TradeItem {
      */
     @Override
     public <T extends FreeColObject> boolean copyIn(T other) {
-        ColonyTradeItem o = copyInCast(other, ColonyTradeItem.class);
+        GoodsTradeItem o = copyInCast(other, GoodsTradeItem.class);
         if (o == null || !super.copyIn(o)) return false;
         Goods g = o.getGoods();
         if (g == null) {
