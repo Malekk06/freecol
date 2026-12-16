@@ -372,8 +372,9 @@ public class HighScore extends FreeColObject {
             // UUID is valid, check for duplicate games
             for (int i = nScores-1; i >= 0; i--) {
                 HighScore hs = scores.get(i);
-                if (uuid.compareTo(hs.getGameUUID()) == 0
-                    && score > hs.getScore()) return i; // Replace score i
+                if (uuid.equals(hs.getGameUUID())) {
+                    return (score > hs.getScore()) ? i : -1;
+                }
             }
         }
         if (score < 0) {

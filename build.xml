@@ -68,8 +68,6 @@
     <!-- Keep the temporary exclusions shared by all batch test targets. -->
     <patternset id="test.selection">
         <include name="**/*Test.java"/>
-        <exclude name="**/HighScoreTest.java"/>
-        <exclude name="**/HighSeasTest.java"/>
         <!-- SoundTest excluded (Member 4, PR #4): needs a real audio mixer and fails headless with "Mixer not supported"; testClassic also uses a stale TC path and sound IDs. -->
         <exclude name="**/SoundTest.java"/>
     </patternset>

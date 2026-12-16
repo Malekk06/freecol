@@ -19,20 +19,40 @@
 
 package net.sf.freecol.common.model;
 
+import java.util.List;
+
 import net.sf.freecol.server.model.ServerUnit;
 import net.sf.freecol.util.test.FreeColTestCase;
 
 
 public class HighSeasTest extends FreeColTestCase {
 
-    public void test() {
-
-        Game game = getGame();
+    public void testHighSeasRoundTrip() {
+        Game game = getStandardGame();
+        Map map = getTestMap();
+        game.changeMap(map);
         Player dutch = game.getPlayerByNationId("model.nation.dutch");
         HighSeas highSeas = dutch.getHighSeas();
-        UnitType caravel = spec().getUnitType("model.unit.caravel");
-        new ServerUnit(game, highSeas, dutch, caravel);
+        UnitType caravelType = spec().getUnitType("model.unit.caravel");
+        Unit caravel = new ServerUnit(game, highSeas, dutch, caravelType);
+        List<Location> destinations = List.of(dutch.getEurope(), map);
 
-        dutch.dumpObject();
+        assertTrue(highSeas.contains(caravel));
+        assertSame(highSeas, caravel.getLocation());
+        assertEquals(destinations, highSeas.getDestinations());
+
+        HighSeas restored = highSeas.copy(game, HighSeas.class);
+        assertNotNull(restored);
+        assertNotSame(highSeas, restored);
+        assertEquals(highSeas.getId(), restored.getId());
+        assertEquals(destinations, restored.getDestinations());
+        assertEquals(1, restored.getUnitCount());
+
+        Unit restoredCaravel = restored.getUnitList().get(0);
+        assertNotSame(caravel, restoredCaravel);
+        assertEquals(caravel.getId(), restoredCaravel.getId());
+        assertSame(caravelType, restoredCaravel.getType());
+        assertSame(dutch, restoredCaravel.getOwner());
+        assertSame(restored, restoredCaravel.getLocation());
     }
 }

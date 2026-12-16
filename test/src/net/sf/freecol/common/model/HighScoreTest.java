@@ -22,6 +22,7 @@ package net.sf.freecol.common.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.sf.freecol.server.model.ServerGame;
 import net.sf.freecol.server.model.ServerPlayer;
 import net.sf.freecol.util.test.FreeColTestCase;
 
@@ -30,19 +31,40 @@ public class HighScoreTest extends FreeColTestCase {
 
     public void testAddHighScore() {
         Game game = getStandardGame();
-        assertNotNull(game.getUUID());
-
-        Nation dutchNation = spec().getNation("model.nation.dutch");
-        ServerPlayer player = new ServerPlayer(game, false, dutchNation);
-        HighScore hs = new HighScore(player);
-
+        Player dutch = game.getPlayerByNationId("model.nation.dutch");
+        dutch.setScore(100);
+        HighScore firstScore = new HighScore(dutch);
         List<HighScore> scores = new ArrayList<>();
-        assertEquals(0, HighScore.checkHighScore(hs, scores));
-        scores.add(hs);
-        assertEquals(-1, HighScore.checkHighScore(hs, scores));
-        player.setScore(player.getScore() + 1);
-        hs = new HighScore(player);
-        assertEquals(0, HighScore.checkHighScore(hs, scores));
-	}
 
+        assertEquals(0, HighScore.checkHighScore(firstScore, scores));
+        scores.add(firstScore);
+        assertEquals(-1, HighScore.checkHighScore(new HighScore(dutch), scores));
+        assertEquals(1, HighScore.checkHighScore(scoreFromNewGame(100), scores));
+
+        dutch.setScore(99);
+        assertEquals(-1, HighScore.checkHighScore(new HighScore(dutch), scores));
+
+        dutch.setScore(101);
+        assertEquals(0, HighScore.checkHighScore(new HighScore(dutch), scores));
+    }
+
+    public void testFullHighScoreList() {
+        int limit = HighScore.NUMBER_OF_HIGH_SCORES;
+        List<HighScore> scores = new ArrayList<>();
+        for (int score = limit; score > 0; score--) {
+            scores.add(scoreFromNewGame(score));
+        }
+
+        assertEquals(-1, HighScore.checkHighScore(scoreFromNewGame(0), scores));
+        assertEquals(-1, HighScore.checkHighScore(scoreFromNewGame(1), scores));
+        assertEquals(limit - 1, HighScore.checkHighScore(scoreFromNewGame(2), scores));
+    }
+
+    private HighScore scoreFromNewGame(int score) {
+        Game game = new ServerGame(spec());
+        Nation dutch = game.getSpecification().getNation("model.nation.dutch");
+        Player player = new ServerPlayer(game, false, dutch);
+        player.setScore(score);
+        return new HighScore(player);
+    }
 }
