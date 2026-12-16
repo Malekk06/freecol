@@ -21,11 +21,19 @@ package net.sf.freecol.client.control;
 
 import net.sf.freecol.client.ClientTestHelper;
 import net.sf.freecol.client.FreeColClient;
+import java.util.ArrayList;
+
+import net.sf.freecol.common.model.BuildableType;
+import net.sf.freecol.common.model.Colony;
 import net.sf.freecol.common.model.Game;
+import net.sf.freecol.common.model.Goods;
 import net.sf.freecol.common.model.GoodsType;
 import net.sf.freecol.common.model.Map;
+import net.sf.freecol.common.model.ModelMessage;
+import net.sf.freecol.common.model.ModelMessage.MessageType;
 import net.sf.freecol.common.model.Player;
 import net.sf.freecol.common.model.Tile;
+import net.sf.freecol.common.model.TileImprovementType;
 import net.sf.freecol.common.model.TileType;
 import net.sf.freecol.common.model.Unit;
 import net.sf.freecol.common.model.Unit.UnitState;
@@ -54,6 +62,8 @@ public class InGameControllerTest extends FreeColTestCase {
         = spec().getUnitType("model.unit.hardyPioneer");
     private static final UnitType artilleryType
         = spec().getUnitType("model.unit.artillery");
+    private static final TileImprovementType riverType
+        = spec().getTileImprovementType("model.improvement.river");
 
     private static final GoodsType fursType
         = spec().getGoodsType("model.goods.furs");
@@ -68,8 +78,15 @@ public class InGameControllerTest extends FreeColTestCase {
     public void setUp() throws Exception {
         super.setUp();
         game = ServerTestHelper.startServerGame(getTestMap(plains));
-        client = ClientTestHelper.startClient(ServerTestHelper.getServer(),
-                                              spec());
+        try {
+            client = ClientTestHelper.startClient(ServerTestHelper.getServer(),
+                                                  spec());
+        } catch (AssertionError | RuntimeException e) {
+            // JUnit skips tearDown when setUp fails, so stop the
+            // server here or the next test starts on a dirty game.
+            ServerTestHelper.stopServerGame();
+            throw e;
+        }
         igc = client.getInGameController();
         dutch = game.getPlayerByNationId("model.nation.dutch");
     }
@@ -78,10 +95,30 @@ public class InGameControllerTest extends FreeColTestCase {
     public void tearDown() throws Exception {
         if (client != null) {
             ClientTestHelper.stopClient(client);
+            releaseClientMemory(client);
             client = null;
         }
         ServerTestHelper.stopServerGame();
         super.tearDown();
+    }
+
+    /**
+     * Each FreeColClient registers a shutdown hook that keeps it
+     * alive until the JVM exits, and holds a 10MB reserve array.
+     * With one client per test that fills the 256M heap the build
+     * gives the test JVM, so drop the reserve once a test is done.
+     *
+     * @param fcc The {@code FreeColClient} to release.
+     */
+    private static void releaseClientMemory(FreeColClient fcc) {
+        try {
+            java.lang.reflect.Field f = FreeColClient.class
+                .getDeclaredField("memoryToBeFreedOnOutOfMemory");
+            f.setAccessible(true);
+            f.set(fcc, null);
+        } catch (ReflectiveOperationException e) {
+            // Nothing to release.
+        }
     }
 
     /**
@@ -255,5 +292,154 @@ public class InGameControllerTest extends FreeColTestCase {
         startGame();
 
         assertTrue(igc.chat("hello"));
+    }
+
+
+    // Second batch: guards on cargo, colony and movement actions.
+
+    public void testCargoActionsRejectBadArguments() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+
+        assertFalse(igc.buyGoods(null, 10, colonist));
+        assertFalse(igc.buyGoods(fursType, 0, colonist));
+        assertFalse(igc.buyGoods(fursType, 10, null));
+        assertFalse(igc.buyGoods(fursType, 10, colonist));
+        assertFalse(igc.loadCargo(null, colonist));
+        assertFalse(igc.unloadCargo(null, false));
+        assertFalse(igc.sellGoods(null));
+        assertFalse(igc.unload(null));
+        assertFalse(igc.unload(colonist));
+    }
+
+    public void testGoodsWithNoCarrierAreRejected() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+        Goods goods = new Goods(game, null, fursType, 50);
+
+        assertFalse(igc.sellGoods(goods));
+        assertFalse(igc.unloadCargo(goods, false));
+        assertFalse(igc.loadCargo(goods, colonist));
+    }
+
+    public void testColonyAndMoveActionsRejectNullArguments() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+        Colony colony = createStandardColony();
+
+        assertFalse(igc.setBuildQueue(null, new ArrayList<BuildableType>()));
+        assertFalse(igc.setBuildQueue(colony, null));
+        assertFalse(igc.payForBuilding(null));
+        assertFalse(igc.work(null, null));
+        assertFalse(igc.work(colonist, null));
+        assertFalse(igc.claimTile(null, colonist));
+        assertFalse(igc.claimTile(colonist.getTile(), null));
+        assertFalse(igc.assignTradeRoute(null, null));
+        assertFalse(igc.goToTile(null, null));
+        assertFalse(igc.goToTile(colonist, null));
+        assertFalse(igc.moveTo(null, colonist.getTile()));
+        assertFalse(igc.moveTo(colonist, null));
+        assertFalse(igc.selectDestination(null));
+        assertFalse(igc.changeWorkImprovementType(null, riverType));
+        assertFalse(igc.checkCashInTreasureTrain(null));
+        assertNull(igc.nationSummary(null));
+    }
+
+    public void testMoreActionsRejectedWhenNotOurTurn() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+        Colony colony = createStandardColony();
+        otherPlayersTurn();
+
+        assertFalse(igc.claimTile(colonist.getTile(), colonist));
+        assertFalse(igc.payForBuilding(colony));
+        assertFalse(igc.selectDestination(colonist));
+        assertFalse(igc.changeWorkType(colonist, fursType));
+        assertFalse(igc.clearOrders(colonist));
+        assertFalse(igc.clearSpeciality(colonist));
+        assertFalse(igc.disbandUnit(colonist));
+        assertFalse(igc.setBuildQueue(colony,
+                new ArrayList<BuildableType>()));
+        assertFalse(igc.declareIndependence());
+        assertFalse(igc.moveTo(colonist, game.getMap()));
+    }
+
+    public void testAbandonColonyRejectsColonyWithUnits() {
+        startGame();
+        Colony colony = createStandardColony(2);
+        assertTrue(colony.getUnitCount() > 0);
+
+        assertFalse(igc.abandonColony(colony));
+        assertTrue(colony.getTile().hasSettlement());
+    }
+
+    public void testSelectDestinationWithNoChoiceDoesNothing() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+
+        assertFalse(igc.selectDestination(colonist));
+        assertNull(colonist.getDestination());
+    }
+
+    public void testClearSpecialityRejectsUnitWithNoSkill() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+
+        assertFalse(igc.clearSpeciality(colonist));
+        assertEquals(colonistType, colonist.getType());
+    }
+
+    public void testCashInRejectsUnitThatIsNotTreasure() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+
+        assertFalse(igc.checkCashInTreasureTrain(colonist));
+    }
+
+    public void testChangeWorkImprovementRejectsNaturalImprovement() {
+        startGame();
+        Unit pioneer = makeUnit(5, 8, pioneerType);
+
+        assertFalse(igc.changeWorkImprovementType(pioneer, riverType));
+        assertFalse(igc.changeWorkImprovementType(pioneer, null));
+        assertNull(pioneer.getWorkImprovement());
+    }
+
+    public void testDeclareIndependenceNeedsNewLandName() {
+        startGame();
+        assertNull(dutch.getNewLandName());
+
+        assertFalse(igc.declareIndependence());
+    }
+
+    public void testMoveToSameMapIsRejected() {
+        startGame();
+        Unit colonist = makeUnit(5, 8, colonistType);
+        Tile before = colonist.getTile();
+
+        assertFalse(igc.moveTo(colonist, game.getMap()));
+        assertEquals(before, colonist.getTile());
+    }
+
+    public void testIgnoreMessageWithoutKeyIsRejected() {
+        startGame();
+        ModelMessage message
+            = new ModelMessage(MessageType.DEFAULT, "model.test", dutch);
+
+        assertNull(message.getIgnoredMessageKey());
+        assertFalse(igc.ignoreMessage(message, true));
+    }
+
+    public void testIgnoreAndStopIgnoringWarehouseMessage() {
+        startGame();
+        Colony colony = createStandardColony();
+        ModelMessage message
+            = new ModelMessage(MessageType.WAREHOUSE_CAPACITY,
+                               "model.test", colony);
+        assertNotNull(message.getIgnoredMessageKey());
+
+        assertTrue(igc.ignoreMessage(message, true));
+        assertTrue(igc.ignoreMessage(message, true));
+        assertTrue(igc.ignoreMessage(message, false));
     }
 }
