@@ -125,7 +125,7 @@ public class GoldTradeItem extends TradeItem {
      */
     @Override
     public <T extends FreeColObject> boolean copyIn(T other) {
-        ColonyTradeItem o = copyInCast(other, ColonyTradeItem.class);
+        GoldTradeItem o = copyInCast(other, GoldTradeItem.class);
         if (o == null || !super.copyIn(o)) return false;
         this.gold = o.getGold();
         return true;
