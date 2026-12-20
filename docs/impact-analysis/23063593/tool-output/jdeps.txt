@@ -1,0 +1,22 @@
+$ jdeps -filter:none -verbose:class -cp "jars/*" build/net > jdeps_all.txt
+$ ./reverse_deps.sh <target>     # keep edges "X -> target", X != target
+
+### classes that depend on net.sf.freecol.common.model.HighScore
+   net.sf.freecol.client.control.InGameController
+   net.sf.freecol.client.gui.GUI
+   net.sf.freecol.client.gui.SwingGUI
+   net.sf.freecol.client.gui.Widgets
+   net.sf.freecol.client.gui.panel.report.ReportHighScoresPanel
+   net.sf.freecol.common.networking.HighScoresMessage
+   net.sf.freecol.server.control.InGameController
+
+### classes that depend on net.sf.freecol.common.networking.HighScoresMessage
+   net.sf.freecol.common.networking.ServerAPI
+   net.sf.freecol.server.control.InGameController
+
+### classes that depend on net.sf.freecol.common.networking.GameEndedMessage
+   net.sf.freecol.server.control.InGameController
+
+### classes that depend on net.sf.freecol.common.networking.RetireMessage
+   net.sf.freecol.common.networking.ServerAPI
+   net.sf.freecol.common.networking.TrivialMessage

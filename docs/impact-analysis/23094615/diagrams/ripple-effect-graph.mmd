@@ -1,0 +1,46 @@
+flowchart LR
+  subgraph L0["Level 0 — SIS, proposed modifications"]
+    S1["S1 Colony"]:::mod
+    S2["S2 ServerColony"]:::mod
+    S3["S3 Compact report"]:::mod
+    S4["S4 GameOptions"]:::mod
+    S5["S5 Classic XML"]:::mod
+    S6["S6 Specification"]:::mod
+    S7["S7 Default messages"]:::mod
+  end
+  subgraph L1["Level 1 — Retest"]
+    C1["C1 Trade report"]:::test
+    C2["C2 Widgets"]:::test
+    C3["C3 ServerPlayer"]:::test
+    C4["C4 FreeCol XML"]:::test
+    C5["C5 Testing XML"]:::test
+    C6["C6 Messages"]:::test
+    C10["C10 Game save / load"]:::test
+  end
+  subgraph L2["Level 2 — Retest"]
+    C7["C7 SwingGUI"]:::test
+    C8["C8 ServerGame"]:::test
+  end
+  subgraph L3["Level 3 — Retest"]
+    C9["C9 InGameController"]:::test
+  end
+  S1 -->|E01 warning consumer| C1
+  S3 -->|E02 construction| C2
+  C1 -->|E03 construction| C2
+  C2 -->|E04 display delegation| C7
+  S2 -->|E05 possible TurnTaker dispatch| C3
+  C3 -->|E06 turn call| C8
+  C8 -->|E07 turn call| C9
+  S5 -->|E08 inherited rules| C4
+  S5 -->|E09 inherited rules| C5
+  S7 -->|E10 bundle loading| C6
+  S6 -->|E11 specification persistence| C10
+  S4 -.->|P01 proposed lookup| S1
+  S4 -.->|P02 proposed lookup| S2
+  S4 -.->|P03 proposed lookup| S3
+  subgraph Legend["Legend"]
+    LM["Modification candidate"]:::mod
+    LT["Retest candidate"]:::test
+  end
+  classDef mod fill:#dceeff,stroke:#185b8b,color:#111
+  classDef test fill:#fff5d5,stroke:#8b6b16,color:#111
