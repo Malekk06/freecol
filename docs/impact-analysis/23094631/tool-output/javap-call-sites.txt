@@ -1,0 +1,30 @@
+$ javap -c -p build/net/**/*.class | (filter: call sites of Unit.getLoadableAmount / canAdd / getNoAddReason, DropTarget/CargoPanel.accepts|suggested, CargoLabel.addCargo)
+
+client.control.InGameController.askLoadGoods  ->  common/model/Unit.getLoadableAmount
+client.control.InGameController.lambda$moveEmbark$26  ->  common/model/Unit.canAdd
+client.control.InGameController.loadUnitAtStop  ->  common/model/Unit.getLoadableAmount
+client.gui.action.LoadAction.actionPerformed  ->  common/model/Unit.getLoadableAmount
+client.gui.label.GoodsLabel.addCargo  ->  common/model/Unit.getLoadableAmount
+client.gui.label.MarketLabel.addCargo  ->  common/model/Unit.getLoadableAmount
+client.gui.label.UnitLabel.addCargo  ->  common/model/Unit.canAdd
+client.gui.panel.CargoPanel.accepts  ->  common/model/Unit.canAdd
+client.gui.panel.CargoPanel.add  ->  client/gui/label/CargoLabel.addCargo
+client.gui.panel.CargoPanel.suggested  ->  common/model/Unit.getLoadableAmount
+client.gui.panel.ColonyPanel.lambda$new$4  ->  common/model/Unit.getLoadableAmount
+client.gui.panel.DefaultTransferHandler.importGoods  ->  client/gui/panel/DropTarget.accepts
+client.gui.panel.DefaultTransferHandler.importGoods  ->  client/gui/panel/DropTarget.suggested
+client.gui.panel.DefaultTransferHandler.importMarket  ->  common/model/Unit.getLoadableAmount
+client.gui.panel.DefaultTransferHandler.importUnit  ->  client/gui/panel/DropTarget.accepts
+client.gui.panel.QuickActionMenu.lambda$addBoardItems$0  ->  common/model/Unit.canAdd
+client.gui.panel.QuickActionMenu.lambda$addLoadItems$2  ->  common/model/Unit.canAdd
+client.gui.panel.QuickActionMenu.lambda$addMarketItems$16  ->  common/model/Unit.canAdd
+server.ai.AIGoods.joinTransport  ->  common/model/Unit.getLoadableAmount
+server.ai.REFAIPlayer.giveNormalMissions  ->  common/model/Unit.canAdd
+server.ai.mission.TransportMission.tryCargo  ->  common/model/Unit.getLoadableAmount
+server.ai.mission.TransportMission.tryCargo  ->  common/model/Unit.getNoAddReason
+server.control.InGameController.embarkUnit  ->  common/model/Unit.getNoAddReason
+server.control.InGameController.loadGoods  ->  common/model/Unit.getLoadableAmount
+server.control.InGameController.lootCargo  ->  common/model/Unit.canAdd
+server.generator.EuropeanStartingPositionsGenerator.placeUnitsAtStartingLocation  ->  common/model/Unit.canAdd
+server.model.ServerPlayer.csPillageColony  ->  common/model/Unit.canAdd
+server.model.ServerPlayer.lambda$loadShips$6  ->  common/model/Unit.canAdd
