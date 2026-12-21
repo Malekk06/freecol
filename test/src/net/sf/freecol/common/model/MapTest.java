@@ -661,4 +661,41 @@ public class MapTest extends FreeColTestCase {
         assertFalse(otherColony == colony);
         assertEquals(otherColony.getId(), colony.getId());
     }
+    public void testMapBoundaryTiles() {
+        Game game = getStandardGame();
+        Map map = new MapBuilder(game).setDimensions(10, 15).build();
+
+        assertNotNull(map.getTile(0, 0));
+        assertNotNull(map.getTile(9, 0));
+        assertNotNull(map.getTile(0, 14));
+        assertNotNull(map.getTile(9, 14));
+    }
+
+    public void testInvalidMapCoordinates() {
+        Game game = getStandardGame();
+        Map map = new MapBuilder(game).setDimensions(10, 15).build();
+
+        assertNull(map.getTile(-1, 0));
+        assertNull(map.getTile(0, -1));
+        assertNull(map.getTile(10, 0));
+        assertNull(map.getTile(0, 15));
+    }
+
+    public void testScaledMapTileCount() {
+        Game game = getStandardGame();
+        Map map = new MapBuilder(game).setDimensions(5, 6).build();
+        Map scaledMap = map.scale(10, 15);
+
+        assertEquals(10, scaledMap.getWidth());
+        assertEquals(15, scaledMap.getHeight());
+
+        int count = 0;
+
+        for (Tile tile : scaledMap) {
+            assertNotNull(tile);
+            count++;
+        }
+
+        assertEquals(150, count);
+    }
 }
